@@ -21,6 +21,30 @@
 .time-form .row label{width:48%}.time-form label input[type=checkbox]{display:inline-block;width:auto;min-height:auto;margin-right:6px}
 #toast button{min-height:28px;padding:4px 8px;margin-left:8px}.history-row{border-bottom:1px solid #e0e8ef;padding:8px 0;overflow-wrap:anywhere}
 @media(max-width:620px){.plan-place img{display:none}.plan-row{grid-template-columns:56px minmax(0,1fr) auto;padding:9px;gap:6px}.plan-row h3{font-size:15px}.sort-buttons button{padding:4px;font-size:12px}.datebar button,.datebar select{padding:6px 9px}.plan-meta .muted{font-size:12px}}
+#nav button{min-width:0;white-space:nowrap}
+.tripfilters,.tripactions{display:flex;gap:7px;flex-wrap:wrap}
+.tripgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin-top:16px}
+.trip{display:flex;flex-direction:column;background:white;border:1px solid #dae5ee;border-radius:20px;overflow:hidden}
+.tripcover{position:relative;height:155px;background:#183c5a}
+.tripcover img{width:100%;height:100%;object-fit:cover}
+.tripcover span{position:absolute;bottom:12px;left:16px;color:white;background:#09253dde;border-radius:9px;font-size:13px;padding:5px 10px}
+.tripbody{display:flex;flex-direction:column;padding:18px;flex:1}
+.tripbody>small:first-child{font-weight:700;color:#1263a9}
+.tripbody h3{font-size:20px;margin:6px 0}
+.tripbody p{margin:0 0 14px;font-size:14px}
+.tripline{margin:auto 0 14px;background:#f4f8fc;border-radius:14px;padding:12px 14px}
+.tripline div{display:flex;align-items:baseline;gap:13px}
+.tripline time{font-size:13px;color:#1769aa;font-variant-numeric:tabular-nums}
+.tripline a{border:0;min-height:0;padding:3px 0;background:none;font-weight:650;font-size:14px}
+.tripline small{display:block;border-left:2px dotted #abc4d9;margin:2px 0 2px 16px;padding-left:34px}
+.tripactions{margin-top:8px}.tripactions .blue{flex:1}
+.trippick{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;padding:12px 0;border-bottom:1px solid #dbe6ef}
+.trippick label{margin:0;width:auto;display:flex;gap:8px;align-items:center;font-size:14px}
+.trippick small{grid-column:1/-1}
+.trippick input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#1769aa;margin:0}
+.trippick input[type=time]{width:115px;min-width:0;font-size:14px;margin:0;padding:6px}
+#tripadd:disabled{opacity:.55}
+@media(max-width:380px){#nav button{font-size:11px}.trippick{grid-template-columns:1fr}.tripbody{padding:14px}}
 </style><body class="locked"><section id="login"><form id="loginForm"><div class="hero"></div><div class="fields"><b>GOSEONG　/　WINTER</b><h1>강원도 고성 1박 2일</h1><p class="muted">2026. 12. 23 수 — 24 목　·　3명</p><label for="nick">이름</label><input id="nick" autocomplete="off" required maxlength="12" placeholder="본인 이름을 입력해 줘"><button id="enter" class="blue full">로그인</button><p class="danger" id="loginMsg" role="alert"></p><small>초대받은 세 명만 이름으로 참여할 수 있어.</small></div></form></section>
 <header><b><span class="logo">≋</span> 고성 여행</b><div class="tools"><span class="status" id="status">내 기기</span><button id="who" onclick="profile()">내 이름</button><button class="blue" onclick="share()">초대</button></div></header>
 <main><div class="hero"><b>GOSEONG　 /　 WINTER</b><h1>강원도 고성 1박 2일</h1><span>2026. 12. 23 수 — 24 목</span><button id="summary" onclick="go(4)"></button></div><nav><div id="nav"></div></nav><div id="board"></div></main>
@@ -30,7 +54,7 @@ const places=[{"id":"0","k":0,"d":"양일","n":"속초 다이나믹메이즈","m
 const $=s=>document.querySelector(s),modal=$('#modal'),money=x=>Math.round(x).toLocaleString('ko-KR')+'원',esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(18)),v=>v.toString(16).padStart(2,'0')).join('');
 const icons=['M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2','M2 19l7-14 5 9 3-6 5 11zM7 10l3 2 2-2','M4 3v6q3 5 6 0V3M7 3v18M19 21V3q-7 6-4 11h4','M3 20V5m0 11h18v4m-18-7h18v3M6 10V8h4v2zm7 3V8h5q3 0 3 5','M3 6h17v14H3zM3 6l14-3v3M21 11h-6v4h6z','M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4'];
 const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>';
-const tabs=['일정','액티비티','맛집','숙소','경비'],rates=[12000,52500,12000,5000,0,16000,12000,0,2000,0,0,0,0,13000,0,0,0,30000,35000];
+const tabs=['일정','액티비티','맛집','숙소','경비','AI추천'],rates=[12000,52500,12000,5000,0,16000,12000,0,2000,0,0,0,0,13000,0,0,0,30000,35000];
 function seed(){let rows={};for(let [id,d,t,p,n,c,note] of [
 ['start',0,'07:00',-1,'아차산역 집합',0,'아침 간단히 먹고 출발'],
 ['lunch',0,'10:40',34,'',60000,'생선구이 3인'],
@@ -74,8 +98,8 @@ function vote(i){if(!me)return profile();let k='v'+i+me,v=!s.votes[k];update(z=>
 const ext=(u,l)=>'<a rel="noopener noreferrer" target="_blank" href="'+esc(u)+'">'+l+' ↗</a>';
 function render(){let focused=document.activeElement?.id==='q',pos=focused?$('#q').selectionStart:0;
 $('#who').textContent=(s.names[me]||'내 이름').slice(0,6);$('#summary').textContent='1인 약 '+money(sum()/3)+'　›';
-$('#nav').innerHTML=tabs.map((v,i)=>'<button onclick="go('+i+')" class="'+(tab===i?'on':'')+'">'+icon(i)+v+'</button>').join('');
-if(tab===0)timeline();else if(tab===4)budget();else catalog();if(focused&&$('#q')){$('#q').focus({preventScroll:true});$('#q').setSelectionRange(pos,pos)}}
+$('#nav').innerHTML=tabs.map((v,i)=>'<button onclick="go('+i+')" class="'+(tab===i?'on':'')+'">'+(i===5?'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4L12 11L19 13L12 15L10 22L8 15L1 13L8 11ZM19 1V8M15.5 4.5H22.5"/></svg>':icon(i))+v+'</button>').join('');
+if(tab===0)timeline();else if(tab===4)budget();else if(tab===5)recommendations();else catalog();if(focused&&$('#q')){$('#q').focus({preventScroll:true});$('#q').setSelectionRange(pos,pos)}}
 let sorting = null
 const stays = new Set(['in', 'out'])
 const defaultDuration = {lunch:50, market:30, maze:40, spa:180, dinner:45, sun:20, rock:40, noodle:60, coffee:60}
@@ -404,4 +428,113 @@ if(remembered)start(remembered)
 else if(!valid){message.textContent='초대 링크 전체를 열어 줘. 주소에 # 뒤의 초대 코드가 필요해.';$('#enter').disabled=true}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 function photo(i){let x=places[i];show(esc(x.n),'<img class="full zoom" alt="'+esc(x.n)+'" src="'+x.pic+'"><p>'+esc(x.m)+'</p>'+ext(x.credit,'사진 출처'))}
+// [장소 번호 또는 이름, 시작, 체류 분, 이전 구간 분, 3인 예산, 안내, 링크]
+const trips = [
+ {id:'spa',area:'속초 미시령',title:'고산체험 → 온천 → 수제맥주',cover:1,date:0,
+  intro:'고산체험 예약 회차에 맞춰 시작해. 온천에서 나온 뒤 숙소에서 마실 맥주를 포장하면 돼.',
+  stops:[
+   ['국립산악박물관 고산체험','13:00',45,0,0,'예약 시간·3인 잔여석 확인','https://www.foresttrip.go.kr/indvz/main.do?hmpgId=ID07030002'],
+   [1,'14:00',180,10,157500,'오후권 · 17시까지'],
+   ['크래프트루트','17:10',10,10,0,'캔맥주 포장 · 구매비 별도','https://craftroot.co.kr/CRAFT-ROOT']]},
+ {id:'ferry',area:'속초 중앙시장',title:'시장 포장하고 갯배로 건너기',cover:4,date:0,walk:true,
+  intro:'시장 쪽에서 닭강정을 사고 갯배로 건너가 아바이마을에서 순대국으로 점심을 먹는 코스야.',
+  stops:[[42,'10:45',25,0,23000,'닭강정 포장'],[4,'11:20',15,10,0,'편도 · 승선료 별도'],[35,'11:40',50,5,45000,'아바이순대와 순대국']]},
+ {id:'rock',area:'고성 아야진',title:'능파대 바위길과 해변 점심',cover:9,date:1,thu:true,
+  intro:'문암항에서 바위를 보고 아야진으로 내려와. 파도가 높거나 길이 얼면 막국수부터 시작해도 좋아.',
+  stops:[[9,'10:20',35,0,0,'문암항 쪽 산책'],[19,'11:10',60,15,66000,'목요일 · 대기 시간 확인'],[28,'13:00',60,10,24000,'아야진해변 산책 후 커피']]},
+ {id:'inside',area:'속초 노학동',title:'실내 미로와 트릭아트',cover:0,date:0,walk:true,
+  intro:'한 건물에서 셋이 미로를 풀고 트릭아트까지 볼 수 있어. 눈 오는 날엔 매표소에서 통합권 가격도 확인해 봐.',
+  stops:[[0,'12:30',40,0,36000,'협동 미로'],[2,'13:15',40,5,36000,'트릭아트 · 개별권 기준']]},
+ {id:'lake',area:'고성 송지호',title:'겨울 철새와 한옥 골목',cover:12,date:1,
+  intro:'관망타워에서 호수를 내려다보고 왕곡마을 골목을 걸어. 서울로 돌아가기 전 가볍게 들르기 좋아.',
+  stops:[[11,'10:30',35,0,0,'관망타워 · 입장료 현장 확인'],[12,'11:15',45,10,0,'한옥마을 산책']]},
+ {id:'beach',area:'속초해변',title:'대관람차에서 바다 보고 커피',cover:6,date:1,walk:true,
+  intro:'속초해변을 따라 걸어서 마무리하는 코스야. 강풍으로 관람차가 멈추면 카페에서 바다를 봐도 좋아.',
+  stops:[[6,'12:30',40,0,36000,'운행 여부 확인'],[47,'13:20',50,10,24000,'속초해변 카페']]}
+]
+let tripFilter='전체'
+const tripLeg=(trip,stop)=> (trip.walk?'도보':'차량')+' 약 '+stop[3]+'분'
+const tripName=stop=>places[stop[0]]?.n||stop[0]
+const tripDates=['12.23 수','12.24 목']
+function recommendations(){
+ const filters=['전체','속초','고성','도보 코스']
+ $('#board').innerHTML='<h2>AI추천</h2><p class="muted">가까운 곳끼리 묶은 반나절 코스야. 이동 시간은 차나 도보 기준 예상치야.</p>'+
+ '<div class="tripfilters">'+filters.map(f=>`<button class="mini ${f===tripFilter?'blue':''}" aria-pressed="${f===tripFilter}" onclick="tripFilter='${f}';recommendations()">${f}</button>`).join('')+'</div>'+
+ '<div class="tripgrid">'+trips.map((trip,i)=>{
+  if(tripFilter!=='전체' && !(tripFilter==='도보 코스'?trip.walk:trip.area.startsWith(tripFilter)))return ''
+  const {stops,title,area,cover,intro,id}=trip,last=stops.at(-1),start=stops[0][1],end=minute(last[1])+last[2],mins=end-minute(start)
+  const voters=votes(id), mine=voters.includes(me)
+  return `<article class="trip"><div class="tripcover"><img alt="" src="${places[cover].pic}"><span>${area} · ${trip.walk?'도보':'차량·택시'}</span></div>
+  <div class="tripbody"><small>${tripDates[trip.date]} ${trip.thu?'한정':'추천'}　${start}–${timeText(end)} · ${Math.floor(mins/60)}시간 ${mins%60?mins%60+'분':''}</small>
+  <h3>${title}</h3><p class="muted">${intro}</p>
+  <div class="tripline">${stops.map(stop=>`${stop[3]?'<small>'+tripLeg(trip,stop)+'</small>':''}<div><time>${stop[1]}</time> ${ext(stop[6]||places[stop[0]].url,tripName(stop))}</div>`).join('')}</div>
+  <small>${voters.length?esc(voters.map(k=>s.names[k]).join(' · '))+' 추천':'첫 표를 남겨 봐'}</small>
+  <div class="tripactions"><button aria-pressed="${mine}" class="${mine?'tint':''}" onclick="vote('${id}')">${mine?'♥':'♡'} ${voters.length}표</button><button class="blue" onclick="tripSheet(${i})">일정에 담기</button></div></div></article>`
+ }).join('')+'</div>'
+}
+function tripSheet(i){
+ const trip=trips[i]
+ show(trip.title,`<form id="tripform"><select class="full" aria-label="추가할 날짜" id="tripday">${options(trip.thu?[[1,tripDates[1]]]:tripDates.map((v,d)=>[d,v]),trip.date)}</select>
+ <p class="muted">담을 장소와 시간을 골라 줘. 기존 일정은 그대로 남아.</p><div id="triplist"></div><div id="tripnotice" aria-live="polite"></div><button class="blue full" id="tripadd"></button></form>`)
+ let before, additions, d
+ function preview(){
+  additions=[]
+  const warnings=new Set()
+  trip.stops.forEach((stop,j)=>{
+   const item=$('#pick'+j), t=$('#at'+j).value
+   if(!item.checked||!t)return
+   const [p,,length,,c,note]=stop
+   const prev=trip.stops[j-1], prior=additions.at(-1)
+   const priorExisting=prev && before.find(([,r])=>name(r)===tripName(prev))
+   const transfer=(priorExisting || (prev && prior && name(prior)===tripName(prev)))?stop[3]:0
+   const row={p:typeof p==='number'?p:-1,n:typeof p==='number'?'':p,d,t,duration:length,transfer,c,note}
+   const start=minute(t),end=start+length
+   if(prior&&start<minute(prior.t)+prior.duration+transfer)warnings.add('코스 순서나 이동 시간을 확인해 줘.')
+   if(priorExisting&&start<endTime(...priorExisting)+transfer)warnings.add('앞 장소의 체류·이동 시간을 확인해 줘.')
+   const next=trip.stops[j+1]
+   if(next&&$('#pick'+(j+1)).disabled&&end+next[3]>minute($('#at'+(j+1)).value))warnings.add('다음 장소까지 이동 시간이 부족해.')
+   if(p===1&&t!=='14:00')warnings.add('워터피아 오후권 이용 시간은 14시부터 17시까지야.')
+   if(j===2&&trip.id==='spa'&&start<960)warnings.add('16시 전에는 캔맥주 구매만 가능해.')
+   for(const [key,r] of before){
+    if(start<minute(r.t)+Math.max(1,duration(key,r))&&end>minute(r.t))warnings.add(r.t+' '+rowTitle(key,r)+' 일정과 겹쳐.')
+   }
+   if(d&&end>870)warnings.add('14:30 이후 귀가 시간을 확인해 줘.')
+   additions.push(row)
+  })
+  $('#tripnotice').innerHTML=[...warnings].map(v=>'<p class="plan-warning">⚠ '+esc(v)+'</p>').join('')+
+    '<p>추가 예산 · 3인 약 '+money(additions.reduce((v,r)=>v+r.c,0))+'</p>'
+  $('#tripadd').disabled=!additions.length
+  $('#tripadd').textContent=additions.length?(warnings.size?'시간 확인 후 ':'')+additions.length+'곳 추가하기':'추가할 장소를 선택해 줘'
+ }
+ function rebuild(){
+  d=+$('#tripday').value
+  before=dayRows(s,d)
+  $('#triplist').innerHTML=trip.stops.map((stop,j)=>{
+   const existing=before.find(([,r])=>name(r)===tripName(stop))?.[1]
+   return `<div class="trippick"><label><input id="pick${j}" type="checkbox" ${existing?'disabled':'checked'}>${tripName(stop)}</label>
+   <input id="at${j}" type="time" aria-label="${tripName(stop)} 시작" required value="${existing?.t||stop[1]}" ${existing?'disabled':''}>
+   <small>${existing?'이미 일정에 있어':stop[2]+'분 · '+stop[5]}</small></div>`
+  }).join('')
+  preview()
+ }
+ $('#tripday').onchange=rebuild
+ $('#triplist').oninput=()=>{trip.stops.forEach((_,j)=>$('#at'+j).disabled=!$('#pick'+j).checked);preview()}
+ $('#tripform').onsubmit=async e=>{
+  e.preventDefault()
+  preview()
+  if(!additions.length)return
+  const entries=additions.map(r=>[uid(),r]),date=d,snapshot=before
+  const ok=await update(z=>{
+   const now=dayRows(z,date)
+   if(now.length!==snapshot.length||snapshot.some(([k,r])=>!same(z.rows[k],r)))throw Error('친구가 일정을 변경했어. 닫고 다시 확인해 줘.')
+   for(const [key,row] of entries){
+    if(endTime(key,row)>=1440)throw Error('자정을 넘기지 않도록 시간을 바꿔 줘.')
+    z.rows[key]=row
+   }
+   record(z,'코스 추가',entries.map(([,r])=>name(r)).join(' · '))
+  },entries.length+'곳을 일정에 담았어')
+  if(ok)afterSave(date,entries[0][0])
+ }
+ rebuild()
+}
 </script></body></html>
